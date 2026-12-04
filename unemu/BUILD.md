@@ -44,3 +44,41 @@ reproduced byte for byte: the unchanged upstream tree built here gives the
 same exports, segments and data sizes, but different code bytes (the VxD
 code objects are 20h bytes longer here, the `.drv` code segments 7Ch bytes
 shorter).
+
+## Release assets
+
+`unemu/dist.sh` makes every asset of a release from a clean checkout of
+the tagged commit, after `unemu/build.sh`:
+
+    nix-shell unemu/toolchain.nix --run 'bash unemu/build.sh out'
+    nix-shell unemu/toolchain.nix --run 'bash unemu/dist.sh out dist'
+
+It downloads upstream's `vmdisp9x-1.2025.0.119b-driver-2d.zip` (release
+`v1.2025.0.119`, SHA-256 `e0d698a6…11fb23`) and refuses any other bytes,
+replaces `vesamini.vxd` with the one `unemu/build.sh` built, adds
+`unemu/package-note.txt` as `unemu.txt`, and writes:
+
+| Asset | What it is |
+|---|---|
+| `vmdisp9x-<version>-driver-2d.zip` | the 18 package files, upstream's names |
+| `vmdisp9x-<version>-driver-2d-dos.zip` | the same 18 files, same bytes, upper-case 8.3 names, for FAT disk images |
+| `vmdisp9x-<version>-src.tar` | the complete source of every file in the package |
+| `vesamini.vxd` | the replaced driver on its own |
+| `SHA256SUMS` | SHA-256 of the four files above |
+
+Both zips list their members in name order with the time
+`SOURCE_DATE_EPOCH` (default 1796342400, 2026-12-04T00:00:00Z), the MS-DOS
+archive attribute, and deflate level 9 from the pinned Python's zlib.
+
+The source tar holds this tree at the tagged commit under `vmdisp9x/`,
+and the vmhal9x tree that builds `vmhal9x.dll`, `vmhal486.dll`,
+`vmdisp9x.dll`, `tray3d.exe` and `vesamode.exe` under `vmhal9x/`: commit
+`b63c7a0d059faf7426a72482d42219e8583efe01`, whose commit count (98) is
+their FileVersion 4.8.2025.98. Each tree carries its submodules (`fixlink`;
+for vmhal9x also `nocrt` and `regex`, from regex-nocrt) at the commits its
+gitlinks pin. `SOURCES.txt` at the top lists every repository and commit.
+The script fetches the commits into a scratch repository, assembles one
+git tree from them with `git read-tree --prefix`, commits that tree with
+fixed author, committer, date (`SOURCE_DATE_EPOCH`) and message, and writes
+the tar with `git archive`. The tar therefore depends only on the source
+commits and the pinned git, and a second run gives the same bytes.

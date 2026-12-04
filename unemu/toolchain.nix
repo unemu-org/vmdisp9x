@@ -21,6 +21,6 @@ let
   watcom = pkgs.open-watcom-v2-unwrapped.override { dosbox = pkgs.dosbox-staging; };
 in
 pkgs.mkShell {
-  packages = [ (pkgs.wrapWatcom watcom { }) pkgs.perl ];
+  packages = [ (pkgs.wrapWatcom watcom { }) pkgs.perl pkgs.python3 pkgs.git pkgs.curl ];
   WATCOM = "${watcom}";
 }

@@ -66,3 +66,16 @@ build did not touch these ports before.
 package (`boxvmini`, `qemumini`, `vesamini`, `vmwsmini`, each `.drv` and
 `.vxd`) from this tree and checks their SHA-256 values. See `unemu/BUILD.md`
 for the toolchain and the published hashes.
+
+## Licences
+
+VMDisp9x and vmhal9x are under the MIT licence. The package's `license.txt`
+names only JHRobotics, but the source files carry the MIT notices of
+further holders, among them Jaroslav Hensl, Michal Necasek and Micah Dowty;
+each file's own notice applies. The four `.drv` files link the Open Watcom
+C runtime, which is under the Sybase Open Watcom Public License 1.0; the
+complete source of every file in the package is the release asset
+`vmdisp9x-<version>-src.tar` (see `unemu/BUILD.md`). Some vmhal9x headers
+are derived from the Microsoft DDK (`d3dhal_ddk.h` carries a Microsoft
+copyright notice) and its capability tables from D3DMINI; that is
+upstream's code, unchanged here.

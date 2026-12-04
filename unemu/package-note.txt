@@ -1,0 +1,17 @@
+VMDisp9x 1.2025.0.119b 2D driver package, unemu build 2
+
+This is upstream's VMDisp9x 1.2025.0.119b 2D package (MIT, see license.txt)
+with one file replaced: vesamini.vxd is built from
+https://github.com/unemu-org/vmdisp9x tag v1.2025.0.119-unemu2.
+
+On a Bochs VBE (DISPI) adapter the replaced vesamini.vxd lets a DOS program
+in an MS-DOS Prompt window set a graphics mode: Windows switches the window
+to full screen instead of the mode set being dropped, and the desktop is
+not garbled. Other cards keep upstream's behaviour. Details: README.unemu.md
+in the repository; rebuild instructions: unemu/BUILD.md.
+
+vesamini.vxd  26403 bytes
+SHA-256 76d7bef32d526c2e1ff47aea3be44d6fad457672a4c35b6bd3d477aab8b418b4
+
+Every other file is upstream's, unchanged. The complete source of every
+file is the release asset vmdisp9x-1.2025.0.119-unemu2-src.tar.
