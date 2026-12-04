@@ -284,7 +284,7 @@ file scrsw.obj
 name boxvmini.drv
 option map=boxvmini.map
 library dibeng.lib
-library clibs.lib
+option nodefaultlibs
 option modname=DISPLAY
 option description 'DISPLAY : 100, 96, 96 : DIB Engine based Mini display driver.'
 option oneautodata
@@ -352,7 +352,7 @@ file scrsw_svga.obj
 name vmwsmini.drv
 option map=vmwsmini.map
 library dibeng.lib
-library clibs.lib
+option nodefaultlibs
 option modname=DISPLAY
 option description 'DISPLAY : 100, 96, 96 : DIB Engine based Mini display driver.'
 option oneautodata
@@ -420,7 +420,7 @@ file scrsw.obj
 name qemumini.drv
 option map=qemumini.map
 library dibeng.lib
-library clibs.lib
+option nodefaultlibs
 option modname=DISPLAY
 option description 'DISPLAY : 100, 96, 96 : DIB Engine based Mini display driver.'
 option oneautodata
@@ -488,7 +488,7 @@ file modes_vesa.obj
 name vesamini.drv
 option map=vesamini.map
 library dibeng.lib
-library clibs.lib
+option nodefaultlibs
 option modname=DISPLAY
 option description 'DISPLAY : 100, 96, 96 : DIB Engine based Mini display driver.'
 option oneautodata

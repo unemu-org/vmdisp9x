@@ -4,29 +4,31 @@
 # Make the release assets of this unemu build from a clean git checkout:
 #     nix-shell unemu/toolchain.nix --run 'bash unemu/build.sh <driver dir>'
 #     nix-shell unemu/toolchain.nix --run 'bash unemu/dist.sh <driver dir> <output dir>'
-# <driver dir> holds the files unemu/build.sh built (only vesamini.vxd is
-# used). The script downloads upstream's 2D package and the vmhal9x sources
-# by exact hash and commit, and writes into <output dir>:
-#   vmdisp9x-<version>-driver-2d.zip      upstream's package, vesamini.vxd
-#                                         replaced, unemu.txt added
+# <driver dir> holds the eight driver files unemu/build.sh built; each must
+# match unemu/build.sh's EXPECTED hash. The script downloads upstream's 2D
+# package and the vmhal9x sources by exact hash and commit, and writes into
+# <output dir>:
+#   vmdisp9x-<version>-driver-2d.zip      upstream's package, the eight driver
+#                                         files (.drv, .vxd) replaced by this
+#                                         tree's builds, unemu.txt added
 #   vmdisp9x-<version>-driver-2d-dos.zip  the same 18 files, same bytes, with
 #                                         upper-case 8.3 member names
 #   vmdisp9x-<version>-src.tar            the complete source of every file
 #                                         in the package (see SOURCES.txt in it)
-#   vesamini.vxd                          the replaced driver on its own
+#   vesamini.vxd                          the Bochs DISPI fix on its own
 #   SHA256SUMS
 # With the pinned toolchain every output is byte-identical between runs.
 # See unemu/BUILD.md.
 set -euo pipefail
 export LC_ALL=C TZ=UTC
 
-VERSION=1.2025.0.119-unemu2
+VERSION=1.2025.0.119-unemu3
 DRIVERS="${1:?usage: unemu/dist.sh <driver dir> <output dir>}"
 OUT_DIR="${2:?usage: unemu/dist.sh <driver dir> <output dir>}"
 
 UPSTREAM_ZIP_URL=https://github.com/JHRobotics/vmdisp9x/releases/download/v1.2025.0.119/vmdisp9x-1.2025.0.119b-driver-2d.zip
 UPSTREAM_ZIP_SHA256=e0d698a6089347a6a619ed439c092f247392fbafac6b342f4651c1380911fb23
-VESAMINI_SHA256=76d7bef32d526c2e1ff47aea3be44d6fad457672a4c35b6bd3d477aab8b418b4
+DRIVER_FILES="boxvmini.drv boxvmini.vxd qemumini.drv qemumini.vxd vesamini.drv vesamini.vxd vmwsmini.drv vmwsmini.vxd"
 # vmhal9x builds vmhal9x.dll, vmhal486.dll, vmdisp9x.dll, tray3d.exe and
 # vesamode.exe of the package; FileVersion 4.8.2025.98 is the commit count of
 # this commit (its makefile's VERSION_BUILD).
@@ -55,13 +57,19 @@ TOP="$(pwd)"
 }
 git -C "$TOP" diff --quiet HEAD -- || { echo "the checkout has uncommitted changes" >&2; exit 1; }
 FORK_COMMIT="$(git -C "$TOP" rev-parse HEAD)"
-check_sha256 "$DRIVERS/vesamini.vxd" "$VESAMINI_SHA256"
+# The driver files must be the ones unemu/build.sh of this commit expects.
+for name in $DRIVER_FILES; do
+	expected="$(awk -v n="$name" '$1 == n && $2 ~ /^[0-9a-f]{64}$/ {print $2}' "$TOP/unemu/build.sh")"
+	[ -n "$expected" ] || { echo "no expected hash for $name in unemu/build.sh" >&2; exit 1; }
+	check_sha256 "$DRIVERS/$name" "$expected"
+done
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-# The package: upstream's files, vesamini.vxd replaced, unemu.txt added.
+# The package: upstream's files, the eight driver files replaced, unemu.txt
+# added.
 curl -fsSL -o "$WORK/upstream.zip" "$UPSTREAM_ZIP_URL"
 check_sha256 "$WORK/upstream.zip" "$UPSTREAM_ZIP_SHA256"
 mkdir "$WORK/pkg"
@@ -75,7 +83,10 @@ with zipfile.ZipFile(sys.argv[1]) as z:
         with open(os.path.join(sys.argv[2], name), "wb") as f:
             f.write(z.read(info))
 EOF
-cp "$DRIVERS/vesamini.vxd" "$WORK/pkg/vesamini.vxd"
+for name in $DRIVER_FILES; do
+	[ -f "$WORK/pkg/$name" ] || { echo "upstream's package has no $name" >&2; exit 1; }
+	cp "$DRIVERS/$name" "$WORK/pkg/$name"
+done
 cp "$TOP/unemu/package-note.txt" "$WORK/pkg/unemu.txt"
 
 # Both zips store members in name order with fixed times and attributes,

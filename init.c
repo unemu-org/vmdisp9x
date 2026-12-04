@@ -157,8 +157,13 @@ WORD int_2F_GetVMID( unsigned ax );
     "int    2Fh"                \
     parm [ax] value [bx];
 
-/* Dummy pointer to get at the _TEXT segment. Is there any easier way? */
-extern char __based( __segname( "_TEXT" ) ) *pText;
+/* Dummy pointer to get at the code segment. "_CODE" names the code segment
+ * of this module, which the linker combines with _TEXT into the driver's one
+ * code segment. "_TEXT" here made the linker of Open Watcom v2 create an
+ * empty FAR_DATA segment of that name and relocate this reference to it,
+ * a segment the executable does not have, and Windows refused the driver.
+ */
+extern char __based( __segname( "_CODE" ) ) *pText;
 
 /* This is a standard DLL entry point. Note that DS is already set
  * to point to this DLL's data segment on entry.

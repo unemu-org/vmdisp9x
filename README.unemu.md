@@ -45,13 +45,36 @@ the source of the upstream release package `1.2025.0.119b`.
   was installed, and a `Remove_IO_Handler` wrapper is added. The QEMU and
   VMware builds ignore the result as before, so their behaviour does not
   change, but their `.vxd` bytes do.
+- `drv: link no C runtime` — the four `.drv` files linked the Open Watcom
+  C runtime (`clibs.lib`) for `_fmemcpy` and `_fmemset` only. They now link
+  with `option nodefaultlibs` and call the driver's own `drv_fmemcpy` and
+  `drv_fmemset` (`drvlib.c`), which keep the runtime functions' contract:
+  far pointers, a 16-bit byte count, offsets that wrap within the segment,
+  no overlap for the copy, and `dst` returned. The link maps list only this
+  tree's object files, plus `windows.lib` and `dibeng.lib` as import
+  libraries (they add import records, no code). The `.vxd` files already
+  linked with `option nodefaultlibs`.
+- `init: lock the code segment through "_CODE"` — `DriverInit` found its
+  code segment through a pointer based on `__segname("_TEXT")`. Built with
+  Open Watcom v2, that made the linker add an empty `_TEXT` segment of class
+  `FAR_DATA` and relocate the reference to it, a third segment the `.drv`
+  does not contain (wdump: `invalid segment`). Windows 95 then refused to
+  load the driver and fell back to VGA ("There is a problem with your
+  display settings"); upstream's release was built with another Open Watcom
+  and is not affected. `__segname("_CODE")` names the module's code
+  segment, which the linker combines into the driver's one code segment,
+  and the relocation is an ordinary movable entry again. Without this fix
+  the earlier unemu builds' `.drv` files did not load; those releases
+  shipped only `vesamini.vxd`.
 - `control: include stdint.h` — `control.c` uses `uint32_t` without
   including `<stdint.h>`; Open Watcom on a non-Windows host does not pull it
   in through another header. Upstream added the same line later (commit
   `105149a`). It does not change the built files.
 
 The first three fixes are in `vxd_vesa.c`, `vxd_main.c`, `vxd_vdd_list.h`,
-`vxd_lib.c` and `vxd_lib.h` and are meant for upstream submission.
+`vxd_lib.c` and `vxd_lib.h`; the runtime and code-segment fixes in the
+makefile, `drvlib.c`, `drvlib.h`, `dddrv.c`, `dibcall.c`, `enable.c`,
+`control.c` and `init.c`. All of them are meant for upstream submission.
 
 The DISPI ID probe at init saves the word at port 1CEh, writes index 0 to
 1CEh, reads 1CFh and writes the saved word back. It is the same probe the
@@ -67,15 +90,72 @@ package (`boxvmini`, `qemumini`, `vesamini`, `vmwsmini`, each `.drv` and
 `.vxd`) from this tree and checks their SHA-256 values. See `unemu/BUILD.md`
 for the toolchain and the published hashes.
 
+## Installing on Windows 95
+
+These steps were run in unemupc on Windows 95 OSR2 with the standard VGA
+driver, on the Bochs VBE card, with the package's files in the folder
+`C:\VMDISP9X`:
+
+1. Unpack the package into a folder (the `-dos` zip has 8.3 names for FAT
+   disks).
+2. Open Display Properties: Control Panel, Display, or Start, Run,
+   `control desk.cpl`.
+3. On the Settings tab, click Advanced Properties. On its Adapter tab,
+   click Change...
+4. In Select Device, click Have Disk..., type the folder (`C:\VMDISP9X`) in
+   "Copy manufacturer's files from" and click OK.
+5. Select Device lists "VESA ISA Adapter" as compatible; click OK. Windows
+   copies the files, and the Adapter tab shows VESA ISA Adapter by
+   JHRobotics with the files `vesamini.drv`, `*vdd` and `vesamini.vxd`.
+6. Click Close, then Close in Display Properties, and Yes to restart.
+
+After the restart the desktop came up at 640x480 in 16-bit colour through
+the Bochs DISPI interface. From a floppy disk the path would be `A:\`;
+that was not run, because Windows 95's protected-mode floppy driver does
+not read the emulator's floppy drive yet ("The device is not ready").
+
+## What the release package holds
+
+The release package is upstream's `1.2025.0.119b` 2D package with the
+eight driver files replaced by builds of this tree: `boxvmini.drv`,
+`boxvmini.vxd`, `qemumini.drv`, `qemumini.vxd`, `vesamini.drv`,
+`vesamini.vxd`, `vmwsmini.drv` and `vmwsmini.vxd` (hashes in
+`unemu/BUILD.md`). These files are upstream's bytes, unchanged:
+`vmhal9x.dll`, `vmhal486.dll`, `vmdisp9x.dll`, `tray3d.exe`,
+`vesamode.exe`, `vmdisp9x.inf`, `readme.txt`, `license.txt` and
+`version.txt`. `unemu.txt` (`unemu/package-note.txt`) is added. No file
+of the package links a C runtime library: the driver files as described
+above, and the vmhal9x files use vmhal9x's own `nocrt` (MIT) in place of
+one. vmhal9x's makefile does pass `-lgcc` to the MinGW linker, see
+"Licences".
+
 ## Licences
 
-VMDisp9x and vmhal9x are under the MIT licence. The package's `license.txt`
-names only JHRobotics, but the source files carry the MIT notices of
-further holders, among them Jaroslav Hensl, Michal Necasek and Micah Dowty;
-each file's own notice applies. The four `.drv` files link the Open Watcom
-C runtime, which is under the Sybase Open Watcom Public License 1.0; the
-complete source of every file in the package is the release asset
-`vmdisp9x-<version>-src.tar` (see `unemu/BUILD.md`). Some vmhal9x headers
-are derived from the Microsoft DDK (`d3dhal_ddk.h` carries a Microsoft
-copyright notice) and its capability tables from D3DMINI; that is
-upstream's code, unchanged here.
+Everything in the package is under the MIT licence, except as noted here.
+VMDisp9x and vmhal9x are MIT. The package's `license.txt` names only
+JHRobotics, but the source files carry the MIT notices of further holders,
+among them Jaroslav Hensl, Michal Necasek and Micah Dowty; each file's own
+notice applies. `vmware/pci.c` (Copyright (c) 2008-2009 Micah Dowty, MIT)
+is linked into all four `.vxd` files. The complete source of every file in
+the package is the release asset `vmdisp9x-<version>-src.tar` (see
+`unemu/BUILD.md`).
+
+Some vmhal9x sources are derived from the Microsoft DDK and are upstream's
+code, unchanged here: `d3dhal_ddk.h` carries a Microsoft copyright notice,
+`ddrawi_ddk.h` keeps DDK comment text, and its capability tables come from
+D3DMINI. The six `DEFINE_GUID` interface identifiers of `ddrawi_ddk.h`
+(`GUID_VideoPortCallbacks`, `GUID_ColorControlCallbacks`,
+`GUID_VideoPortCaps`, `GUID_KernelCallbacks`, `GUID_KernelCaps`,
+`GUID_MotionCompCallbacks`) end up as data in `vmhal9x.dll`, each once;
+`vmhal486.dll` and `vmdisp9x.dll` hold none of them. `vmhal486.dll` is
+vmhal9x built without its Direct3D part (no `D3DHAL`, so none of the
+`d3d.c` and `mesa3d*.c` objects): it contains no OSMesa text, and the
+Direct3D and Mesa names it does contain (`d3d8.dll`, `d3d9.dll`,
+`Direct3DCreate8`/`9`, `mesa3d.dll`, `mesa89.dll`, `mesa99.dll`) are the
+library names and entry points `wine.c` looks up, not linked code.
+
+vmhal9x links `vmhal9x.dll`, `vmhal486.dll`, `vmdisp9x.dll`, `tray3d.exe`
+and `vesamode.exe` with `-nostdlib -nodefaultlibs` and then `-lgcc`, GCC's
+low-level support library (GPL with the GCC Runtime Library Exception,
+which lets the linked program be distributed under its own terms). Which of its routines,
+if any, the files contain was not checked.

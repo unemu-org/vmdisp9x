@@ -2,6 +2,8 @@
 #define __DRVLIB_H__INCLUDED__
 
 void drv_memcpy(void __far *dst, void __far *src, long size);
+void __far *drv_fmemcpy(void __far *dst, const void __far *src, unsigned n);
+void __far *drv_fmemset(void __far *dst, int c, unsigned n);
 void __far *drv_malloc(DWORD dwSize, DWORD __far *lpLinear);
 void drv_memset_large(DWORD dwLinearBase, DWORD dwOffset, UINT value, DWORD dwNum);
 BOOL drv_is_p2();

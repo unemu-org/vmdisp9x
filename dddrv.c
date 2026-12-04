@@ -131,7 +131,7 @@ static BOOL DDGetPtr(VMDAHAL_t __far *__far *pm16ptr, DWORD __far *linear)
 		pm16VMDAHAL = drv_malloc(sizeof(VMDAHAL_t), &linVMDAHAL);
 		if(pm16VMDAHAL != NULL)
 		{
-			_fmemset(pm16VMDAHAL, 0, sizeof(VMDAHAL_t));
+			drv_fmemset(pm16VMDAHAL, 0, sizeof(VMDAHAL_t));
 			pm16VMDAHAL->dwSize = sizeof(VMDAHAL_t);
 
 			pm16VMDAHAL->pFBHDA32 = hda_linear;
@@ -207,7 +207,7 @@ static void buildDDHALInfo(VMDAHAL_t __far *hal, int modeidx)
 	pExeBuf = hal->ddHALInfo.lpDDExeBufCallbacks;
 
 	// dont trash the 3D callbacks. only the 2D info.
-	_fmemset(&hal->ddHALInfo, 0, sizeof(hal->ddHALInfo));
+	drv_fmemset(&hal->ddHALInfo, 0, sizeof(hal->ddHALInfo));
 	hal->ddHALInfo.lpD3DHALCallbacks = pHAL;
 	hal->ddHALInfo.lpD3DGlobalDriverData = pGbl;
     
@@ -236,7 +236,7 @@ static void buildDDHALInfo(VMDAHAL_t __far *hal, int modeidx)
 	hal->ddHALInfo.vmiData.dwDisplayHeight = hda->height;
 	hal->ddHALInfo.vmiData.lDisplayPitch   = hda->pitch;
 
-	_fmemset(&hal->ddHALInfo.vmiData.ddpfDisplay, 0, sizeof(hal->ddHALInfo.vmiData.ddpfDisplay));
+	drv_fmemset(&hal->ddHALInfo.vmiData.ddpfDisplay, 0, sizeof(hal->ddHALInfo.vmiData.ddpfDisplay));
 	hal->ddHALInfo.vmiData.ddpfDisplay.dwSize = sizeof(DDPIXELFORMAT_t);
 	if(modeidx >= 0)
 	{
@@ -246,7 +246,7 @@ static void buildDDHALInfo(VMDAHAL_t __far *hal, int modeidx)
 	/*
 	 * video memory pool information
 	 */
-	_fmemset(hal->vidMem, 0, sizeof(VIDMEM_t[4]));
+	drv_fmemset(hal->vidMem, 0, sizeof(VIDMEM_t[4]));
 	hal->ddHALInfo.vmiData.pvmList = hal->vidMem;
 
 	/*
@@ -342,9 +342,9 @@ static void buildDDHALInfo(VMDAHAL_t __far *hal, int modeidx)
 	/*
 	 * callback functions
 	 */
-	_fmemset(&cbDDCallbacks, 0, sizeof(cbDDCallbacks));
-	_fmemset(&cbDDSurfaceCallbacks, 0, sizeof(cbDDSurfaceCallbacks));
-	_fmemset(&cbDDPaletteCallbacks, 0, sizeof(cbDDPaletteCallbacks));
+	drv_fmemset(&cbDDCallbacks, 0, sizeof(cbDDCallbacks));
+	drv_fmemset(&cbDDSurfaceCallbacks, 0, sizeof(cbDDSurfaceCallbacks));
+	drv_fmemset(&cbDDPaletteCallbacks, 0, sizeof(cbDDPaletteCallbacks));
 
 	cbDDCallbacks.dwSize = sizeof(cbDDCallbacks);
 	cbDDCallbacks.DestroyDriver = (LPDDHAL_DESTROYDRIVER) HALDestroyDriver;
@@ -377,7 +377,7 @@ static void buildDDHALInfo(VMDAHAL_t __far *hal, int modeidx)
 	/*
 	 * Exec Buffers (active when fill)
 	 */
-	_fmemset(&cbDDExeBufCallbacks, 0, sizeof(DDHAL_DDEXEBUFCALLBACKS_t));
+	drv_fmemset(&cbDDExeBufCallbacks, 0, sizeof(DDHAL_DDEXEBUFCALLBACKS_t));
 	cbDDExeBufCallbacks.dwSize = sizeof(DDHAL_DDEXEBUFCALLBACKS_t);
 	if(hal->ddHALInfo.lpDDExeBufCallbacks == NULL)
 	{
@@ -599,11 +599,11 @@ BOOL DDGet32BitDriverName(DD32BITDRIVERDATA_t __far *dd32)
 {
 	if(drv_is_p2())
 	{
-		_fmemcpy(dd32, &drv_vmhal9x, sizeof(drv_vmhal9x));
+		drv_fmemcpy(dd32, &drv_vmhal9x, sizeof(drv_vmhal9x));
 	}
 	else
 	{
-		_fmemcpy(dd32, &drv_vmhal486, sizeof(drv_vmhal486));
+		drv_fmemcpy(dd32, &drv_vmhal486, sizeof(drv_vmhal486));
 	}
 
 	if(DDGetPtr(NULL, &(dd32->dwContext)))
@@ -635,7 +635,7 @@ DWORD __loadds __far __fastcall HALDestroyDriver(LPDDHAL_DESTROYDRIVERDATA lpDes
 
 void DDGetVersion(DDVERSIONDATA_t __far *lpVer)
 {
-	_fmemset(lpVer, 0, sizeof(DDVERSIONDATA_t));
+	drv_fmemset(lpVer, 0, sizeof(DDVERSIONDATA_t));
 	lpVer->dwHALVersion = DD_RUNTIME_VERSION;
 	
 	dbg_printf("struct size: %d (%d %d %d %d)\n",

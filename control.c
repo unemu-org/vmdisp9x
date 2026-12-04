@@ -214,19 +214,19 @@ LONG WINAPI __loadds Control(LPVOID lpDevice, UINT function,
     {
       if((hda->flags & FB_ACCEL_VMSVGA3D) && ((hda->flags & FB_FORCE_SOFTWARE) == 0))
       {
-        _fmemcpy(lpOutput, &vmwsvga_icd, OPENGL_ICD_SIZE);
+        drv_fmemcpy(lpOutput, &vmwsvga_icd, OPENGL_ICD_SIZE);
         rc = 1;
       }
       else if((hda->flags & FB_ACCEL_QEMU3DFX) && ((hda->flags & FB_FORCE_SOFTWARE) == 0))
       {
-        _fmemcpy(lpOutput, &qemu3dfx_icd, OPENGL_ICD_SIZE);
+        drv_fmemcpy(lpOutput, &qemu3dfx_icd, OPENGL_ICD_SIZE);
         rc = 1;
       }
       else
       {
       	if(drv_is_p2())
       	{
-        	_fmemcpy(lpOutput, &software_icd, OPENGL_ICD_SIZE);
+        	drv_fmemcpy(lpOutput, &software_icd, OPENGL_ICD_SIZE);
         	rc = 1;
         }
       }

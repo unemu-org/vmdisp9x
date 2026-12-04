@@ -29,6 +29,7 @@ THE SOFTWARE.
 #include <dibeng.h>
 #include <minivdd.h>
 #include "minidrv.h"
+#include "drvlib.h"
 
 #include <string.h>
 
@@ -207,7 +208,7 @@ UINT WINAPI __loadds Enable( LPVOID lpDevice, UINT style, LPSTR lpDeviceType,
         /* Fill out the bitmap header. */
         /// @todo Does wDIBPdevSize have to equal sizeof(DIBENGINE)?
         lpInfo = (LPVOID)((LPBYTE)lpDevice + wDIBPdevSize);
-        _fmemset( &lpInfo->bmiHeader, 0, sizeof( lpInfo->bmiHeader ) );
+        drv_fmemset( &lpInfo->bmiHeader, 0, sizeof( lpInfo->bmiHeader ) );
         lpInfo->bmiHeader.biSize     = sizeof( lpInfo->bmiHeader );
         lpInfo->bmiHeader.biWidth    = wScreenX;
         lpInfo->bmiHeader.biHeight   = wScreenY;
@@ -236,7 +237,7 @@ UINT WINAPI __loadds Enable( LPVOID lpDevice, UINT style, LPSTR lpDeviceType,
             lpColorTable = &lpInfo->bmiColors;
 
             if( !bReEnabling ) {
-                _fmemcpy( lpColorTable, lpDefaultClr, wPalCnt );
+                drv_fmemcpy( lpColorTable, lpDefaultClr, wPalCnt );
                 /* For 8bpp, fix up the rest of the palette. */
                 if( wBpp == 8 ) {
                     int     i;
@@ -245,7 +246,7 @@ UINT WINAPI __loadds Enable( LPVOID lpDevice, UINT style, LPSTR lpDeviceType,
                     for( i = 10; i < 246; ++i )
                         lpColorTable[i] = DIB8ColorTable2[0];
 
-                    _fmemcpy( &lpColorTable[246], DIB8ColorTable3, sizeof( DIB8ColorTable3 ) );
+                    drv_fmemcpy( &lpColorTable[246], DIB8ColorTable3, sizeof( DIB8ColorTable3 ) );
                 }
             }
         }
@@ -319,7 +320,7 @@ UINT WINAPI __loadds Enable( LPVOID lpDevice, UINT style, LPSTR lpDeviceType,
     } else {
         /* Fill out GDIINFO for GDI. */
         LPGDIINFO   lpInfo = lpDevice;
-        _fmemset(lpInfo, 0, sizeof(GDIINFO));
+        drv_fmemset(lpInfo, 0, sizeof(GDIINFO));
 
         /* Start with passing down to the DIB engine. It will set dpCurves through dpStyleLen. */
         DIB_Enable( lpDevice, style, lpDeviceType, lpOutputFile, lpStuff );

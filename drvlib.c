@@ -10,6 +10,40 @@
 #include <minivdd.h>
 #include "minidrv.h"
 
+/*
+ * Far-pointer copy and fill with the contract of the C runtime's _fmemcpy and
+ * _fmemset: n bytes within the segments of the far pointers (the offsets wrap,
+ * as with rep movsb/stosb), the copy's regions must not overlap, and both
+ * return dst. The driver uses these instead of the runtime's, so it links no
+ * C runtime library.
+ */
+void __far *drv_fmemcpy(void __far *dst, const void __far *src, unsigned n)
+{
+	unsigned char __far *pdst = dst;
+	const unsigned char __far *psrc = src;
+
+	while(n != 0)
+	{
+		*pdst++ = *psrc++;
+		n--;
+	}
+
+	return dst;
+}
+
+void __far *drv_fmemset(void __far *dst, int c, unsigned n)
+{
+	unsigned char __far *pdst = dst;
+
+	while(n != 0)
+	{
+		*pdst++ = (unsigned char)c;
+		n--;
+	}
+
+	return dst;
+}
+
 #pragma code_seg( _INIT )
 
 void drv_memcpy(void __far *dst, void __far *src, long size)

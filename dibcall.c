@@ -31,6 +31,7 @@ THE SOFTWARE.
 
 #include "minidrv.h"
 #include "cursor.h"
+#include "drvlib.h"
 
 #include "3d_accel.h"
 
@@ -103,7 +104,7 @@ WORD WINAPI __loadds SetCursor_driver(CURSORSHAPE __far *lpCursor)
 				size_t ms = mouse_cursor_size(lpCursor);
 				if(ms > 0)
 				{
-					_fmemcpy(mouse_buf, lpCursor, ms);
+					drv_fmemcpy(mouse_buf, lpCursor, ms);
 					if(mouse_load())
 					{
 						return 1;
