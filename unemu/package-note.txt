@@ -16,9 +16,193 @@ in an MS-DOS Prompt window set a graphics mode: Windows switches the window
 to full screen instead of the mode set being dropped, and the desktop is
 not garbled. Other cards keep upstream's behaviour. The .drv files no
 longer link the Open Watcom C runtime; no file of the package links a C
-runtime library, so everything is under the MIT licence except as the
-"Licences" section of README.unemu.md in the repository says. Details and
-installation: README.unemu.md; rebuild instructions: unemu/BUILD.md.
+runtime library. Everything is under the MIT licence except as the notices
+at the end of this file say. Details and installation: README.unemu.md in
+the repository; rebuild instructions: unemu/BUILD.md.
 
 The complete source of every file is the release asset
 vmdisp9x-1.2025.0.119-unemu3-src.tar.
+
+
+COPYRIGHT AND LICENCE NOTICES
+
+The files of this package are built from the sources below. Every holder
+whose code is compiled into a file is listed once, with the source files
+and the package files concerned; the licence texts follow the lists.
+
+The eight driver files were checked against the dependency records that
+the compiler writes into every object file linked into them (each source
+and header it read). The vmhal9x files were determined statically: the
+object lists of vmhal9x's makefile at commit b63c7a0d (vmhal9x.dll with
+D3DHAL and CODENUKED as in its config.mk-sample, vmhal486.dll taken as the
+same without D3DHAL) and the #include files those sources name inside the
+vmhal9x tree and its nocrt and regex submodules. The compilers' own system
+headers are not part of either tree and are not listed.
+
+Driver files (boxvmini, qemumini, vesamini, vmwsmini; .drv and .vxd),
+https://github.com/unemu-org/vmdisp9x, MIT licence:
+
+  Copyright (c) 2022 JHRobotics
+      the licence of the tree (license.txt)
+  Copyright (c) 2012-2022 Michal Necasek
+      boxv.h, boxvint.h: all .drv; boxvmini, qemumini, vesamini .vxd
+  Copyright (c) 2022 Michal Necasek
+      dibcall.c, dibthunk.asm, enable.c, init.c, minidrv.h, modes.c,
+      palette.c, scrsw.c, sswhook.asm: all .drv
+  Copyright (c) 2022-2024 Jaroslav Hensl <emulator@emulace.cz>
+      control.c: all .drv
+  Copyright (c) 2023 Jaroslav Hensl <emulator@emulace.cz>
+      dddrv.c, pm16_calls.c: all .drv; vmm.h, vpicd.h, vxd_vdd.c: all .vxd
+  Copyright (c) 2023 Jaroslav Hensl
+      io32.h: all .vxd
+  Copyright (c) 2024 Jaroslav Hensl <emulator@emulace.cz>
+      3d_accel.h: all eight; vxd_fbhda.c, vxd_lib.c, vxd_lib.h,
+      vxd_main.c, vxd_mouse.c, vxd_vbe.c, vxd_svga.c, vxd_svga_cb.c,
+      vxd_svga_mem.c, vxd_svga_mouse.c: .vxd
+  Copyright (c) 2025 Jaroslav Hensl <emulator@emulace.cz>
+      mtrr.h, vesa.h, vxd_vesa.c, vxd_mtrr.c: vesamini.vxd;
+      vxd_halloc.c: vmwsmini.vxd
+  Copyright (c) 2008-2009 Micah Dowty
+      vmware/pci.c, vmware/pci.h: all .vxd
+  Copyright 1998-2009 VMware, Inc.  All rights reserved.
+      vmware/svga_reg.h, vmware/svga3d_reg.h: all .vxd
+  Copyright 2007-2009 VMware, Inc.  All rights reserved.
+      vmware/svga3d_caps.h, vmware/svga_escape.h, vmware/svga_overlay.h:
+      all .vxd
+  Copyright 2007-2015 VMware, Inc.  All rights reserved.
+      vmware/svga3d_limits.h: all .vxd
+  Copyright 2007-2017 VMware, Inc.  All rights reserved.
+      vmware/svga3d_dx.h: all .vxd
+  Copyright 2008-2009 VMware, Inc.  All rights reserved.
+      vmware/svga.h, vmware/svga3d.h: all .vxd; vmware/svga.c:
+      vmwsmini.vxd
+
+  The ddk/ headers read by the .drv files (gdidefs.h, dibeng.h,
+  minivdd.h, valmode.h, configmg.h, ddrawi.h, dmemmgr.h, tvout.h) are
+  derived from the Windows 9x DDK and carry no notice; the .drv files
+  also link the import library dibeng.lib made from ddk/dibeng.lbc and
+  Open Watcom's windows.lib, which add import records only. No C runtime
+  library is linked.
+
+vmhal9x.dll, vmhal486.dll, vmdisp9x.dll, tray3d.exe, vesamode.exe,
+https://github.com/JHRobotics/vmhal9x commit b63c7a0d, MIT licence except
+nocrt and regex below:
+
+  Copyright (c) 2022 JHRobotics
+      the licence of the tree (license.txt)
+  Copyright (c) 2023 Jaroslav Hensl
+      vmhal9x.c, vmhal9x.h, ddraw.c, debug.c, blt32.c, flip32.c, rop3.c,
+      rop3.h, rop3op.h, transblt.c, transblt.h, stretchblt.h,
+      stretchblttf.h: vmhal9x.dll, vmhal486.dll; vmhal9x.h also in the
+      other three files, debug.c also in vesamode.exe
+  Copyright (c) 2023-2025 Jaroslav Hensl
+      rop3list.h: vmhal9x.dll, vmhal486.dll; the version resources of all
+      five files
+  Copyright (c) 2024 Jaroslav Hensl
+      3d_accel.c, dump.c, fill.c, fill.h, surface.c, vmdisp9x.c, d3d.c,
+      mesa3d.c, mesa3d_buffer.c, mesa3d_chroma.c, mesa3d_draw.c,
+      mesa3d_draw6.c, mesa3d_matrix.c: vmhal9x.dll, vmhal486.dll, except
+      d3d.c, surface.c and mesa3d*.c (vmhal9x.dll only) and vmdisp9x.c
+      (vmdisp9x.dll only); 3d_accel.c also in vesamode.exe
+  Copyright (c) 2024 Jaroslav Hensl <emulator@emulace.cz>
+      3d_accel.h: all five
+  Copyright (c) 2025 Jaroslav Hensl
+      hotpatch.c, hotpatch.h, memory.c, memory.h, wine.c, wine.h, x86.h,
+      nuke.h, surface.h, vmsetup.c, vmsetup.h, mesa3d_nuked.c,
+      mesa3d_dump.c, mesa3d_shader.c, mesa3d_state.c, mesa3d_test.c,
+      mesa3d_zconv.h: vmhal9x.dll, vmhal486.dll, except mesa3d*
+      (vmhal9x.dll only) and vmsetup.c (vmdisp9x.dll only); memory.h and
+      x86.h in all five; nuke.h and surface.h also in vesamode.exe;
+      vmsetup.h also in vmdisp9x.dll
+
+  MIT No Attribution, nocrt submodule (JHRobotics/nocrt 0a09a828), in
+  all five files:
+  Copyright 2023 Jaroslav Hensl <emulator@emulace.cz>
+      nocrt.c, nocrt.h, nocrt_dll.c, nocrt_exe.c, nocrt_file.h,
+      nocrt_file_win.c, nocrt_mem.h, nocrt_mem_win.c
+  Copyright (c) 2010-2024 Jaroslav Hensl
+      nocrt_math_calc.c
+  Public domain, nocrt/nocrt_math.c, in all five files:
+      "This file has no copyright assigned and is placed in the Public
+      Domain. This file is part of the mingw-w64 runtime package. No
+      warranty is given; refer to the file DISCLAIMER.PD within this
+      package."
+  The Unlicense, regex submodule (JHRobotics/regex-nocrt d50b757a),
+  re.c and re.h in vmdisp9x.dll.
+
+  d3dhal_ddk.h, read by vmhal9x.dll, vmhal486.dll and vesamode.exe,
+  carries "Copyright (C) 1995-1997 Microsoft Corporation. All Rights
+  Reserved." (Direct3D HAL definitions from the Microsoft DDK).
+  ddrawi_ddk.h keeps DDK comment text and has no notice; its six
+  DEFINE_GUID interface identifiers are data in vmhal9x.dll. The icons
+  of tray3d.exe and vesamode.exe come from vmhal9x's tray/ and vesa/
+  directories without a notice of their own. vmhal9x links these five
+  files with -nostdlib -nodefaultlibs and then -lgcc, GCC's low-level
+  support library (GPL with the GCC Runtime Library Exception, which lets
+  the linked program be distributed under its own terms); which of its
+  routines, if any, the files contain was not checked.
+
+The MIT licence text, for every MIT notice above:
+
+  Permission is hereby granted, free of charge, to any person obtaining a
+  copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to
+  permit persons to whom the Software is furnished to do so, subject to
+  the following conditions:
+
+  The above copyright notice and this permission notice shall be included
+  in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+  OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+  CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+  TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+  SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The MIT No Attribution text (nocrt):
+
+  Permission is hereby granted, free of charge, to any person obtaining a
+  copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to
+  permit persons to whom the Software is furnished to do so.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+  OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+  CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+  TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+  SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The Unlicense text (regex):
+
+  This is free and unencumbered software released into the public domain.
+
+  Anyone is free to copy, modify, publish, use, compile, sell, or
+  distribute this software, either in source code form or as a compiled
+  binary, for any purpose, commercial or non-commercial, and by any
+  means.
+
+  In jurisdictions that recognize copyright laws, the author or authors
+  of this software dedicate any and all copyright interest in the
+  software to the public domain. We make this dedication for the benefit
+  of the public at large and to the detriment of our heirs and
+  successors. We intend this dedication to be an overt act of
+  relinquishment in perpetuity of all present and future rights to this
+  software under copyright law.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+  IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+  OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+  ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+  OTHER DEALINGS IN THE SOFTWARE.
+
+  For more information, please refer to <http://unlicense.org>

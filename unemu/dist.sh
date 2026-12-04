@@ -57,16 +57,22 @@ TOP="$(pwd)"
 }
 git -C "$TOP" diff --quiet HEAD -- || { echo "the checkout has uncommitted changes" >&2; exit 1; }
 FORK_COMMIT="$(git -C "$TOP" rev-parse HEAD)"
-# The driver files must be the ones unemu/build.sh of this commit expects.
-for name in $DRIVER_FILES; do
-	expected="$(awk -v n="$name" '$1 == n && $2 ~ /^[0-9a-f]{64}$/ {print $2}' "$TOP/unemu/build.sh")"
-	[ -n "$expected" ] || { echo "no expected hash for $name in unemu/build.sh" >&2; exit 1; }
-	check_sha256 "$DRIVERS/$name" "$expected"
-done
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
+
+# Snapshot the driver files first and check the copies: they must be the
+# ones unemu/build.sh of this commit expects. Both zips and the standalone
+# vesamini.vxd are made from this checked snapshot only, so a later change
+# in <driver dir> cannot reach any asset.
+mkdir "$WORK/drivers"
+for name in $DRIVER_FILES; do
+	cp "$DRIVERS/$name" "$WORK/drivers/$name"
+	expected="$(awk -v n="$name" '$1 == n && $2 ~ /^[0-9a-f]{64}$/ {print $2}' "$TOP/unemu/build.sh")"
+	[ -n "$expected" ] || { echo "no expected hash for $name in unemu/build.sh" >&2; exit 1; }
+	check_sha256 "$WORK/drivers/$name" "$expected"
+done
 
 # The package: upstream's files, the eight driver files replaced, unemu.txt
 # added.
@@ -85,7 +91,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
 EOF
 for name in $DRIVER_FILES; do
 	[ -f "$WORK/pkg/$name" ] || { echo "upstream's package has no $name" >&2; exit 1; }
-	cp "$DRIVERS/$name" "$WORK/pkg/$name"
+	cp "$WORK/drivers/$name" "$WORK/pkg/$name"
 done
 cp "$TOP/unemu/package-note.txt" "$WORK/pkg/unemu.txt"
 
@@ -111,7 +117,7 @@ for path, upper in ((plain, False), (dos, True)):
             with open(os.path.join(src, name), "rb") as f:
                 z.writestr(info, f.read(), compresslevel=9)
 EOF
-cp "$DRIVERS/vesamini.vxd" "$OUT_DIR/vesamini.vxd"
+cp "$WORK/drivers/vesamini.vxd" "$OUT_DIR/vesamini.vxd"
 
 # The source: this tree and vmhal9x, each with its submodules, assembled into
 # one git tree in a scratch repository and written by git archive from a

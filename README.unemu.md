@@ -125,13 +125,26 @@ eight driver files replaced by builds of this tree: `boxvmini.drv`,
 `vesamode.exe`, `vmdisp9x.inf`, `readme.txt`, `license.txt` and
 `version.txt`. `unemu.txt` (`unemu/package-note.txt`) is added. No file
 of the package links a C runtime library: the driver files as described
-above, and the vmhal9x files use vmhal9x's own `nocrt` (MIT) in place of
+above, and the vmhal9x files use vmhal9x's own `nocrt` (MIT No Attribution) in place of
 one. vmhal9x's makefile does pass `-lgcc` to the MinGW linker, see
 "Licences".
 
 ## Licences
 
-Everything in the package is under the MIT licence, except as noted here.
+`unemu.txt` in the package (`unemu/package-note.txt`) lists every
+copyright holder whose code is compiled into a package file, with the
+source files and package files concerned, followed by the MIT, MIT No
+Attribution and Unlicense texts. For the eight driver files the list comes
+from the dependency records the compiler writes into each linked object;
+for the vmhal9x files from vmhal9x's makefile object lists and the
+`#include` files of those sources, read statically.
+
+Everything in the package is under the MIT licence, except as noted here
+and in `unemu.txt`: vmhal9x's `nocrt` submodule is MIT No Attribution,
+`nocrt_math.c` in it is public domain (from the mingw-w64 runtime), and
+the `regex` submodule (regex-nocrt, in `vmdisp9x.dll`) is under the
+Unlicense. The VMware SVGA headers and `svga.c` (VMware, Inc.) and
+`vmware/pci.c` (Micah Dowty) in the `.vxd` files are MIT.
 VMDisp9x and vmhal9x are MIT. The package's `license.txt` names only
 JHRobotics, but the source files carry the MIT notices of further holders,
 among them Jaroslav Hensl, Michal Necasek and Micah Dowty; each file's own
