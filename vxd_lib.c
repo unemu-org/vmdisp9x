@@ -307,12 +307,14 @@ void __cdecl *Map_Flat(BYTE SegOffset, BYTE OffOffset)
 	return result;
 }
 
-void __cdecl Install_IO_Handler(DWORD port, DWORD callback)
+BOOL __cdecl Install_IO_Handler(DWORD port, DWORD callback)
 {
 /*
  * esi <- IOCallback
  * edx <- I/O port numbers
+ * CF set on failure
  */
+	BOOL r = FALSE;
 	_asm
 	{
 		push esi
@@ -323,8 +325,29 @@ void __cdecl Install_IO_Handler(DWORD port, DWORD callback)
 	VMMCall(Install_IO_Handler);
 	_asm
 	{
+		jc Install_IO_Handler_err
+		mov [r], 1
+		Install_IO_Handler_err:
 		pop edx
 		pop esi
+	}
+	return r;
+}
+
+void __cdecl Remove_IO_Handler(DWORD port)
+{
+/*
+ * edx <- I/O port number
+ */
+	_asm
+	{
+		push edx
+		mov edx, [port]
+	}
+	VMMCall(Remove_IO_Handler);
+	_asm
+	{
+		pop edx
 	}
 }
 

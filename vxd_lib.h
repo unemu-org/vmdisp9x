@@ -54,7 +54,8 @@ void __cdecl Destroy_Semaphore(ULONG SemHandle);
 void __cdecl Wait_Semaphore(ULONG semHandle, ULONG flags);
 void __cdecl Signal_Semaphore(ULONG SemHandle);
 void __cdecl *Map_Flat(BYTE SegOffset, BYTE OffOfset);
-void __cdecl Install_IO_Handler(DWORD port, DWORD callback);
+BOOL __cdecl Install_IO_Handler(DWORD port, DWORD callback);
+void __cdecl Remove_IO_Handler(DWORD port);
 DWORD __cdecl _GetFreePageCount(DWORD *pLockablePages);
 
 DWORD __cdecl _PageReserve(ULONG page, ULONG npages, ULONG flags);

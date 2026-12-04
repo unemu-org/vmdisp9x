@@ -39,6 +39,8 @@ THE SOFTWARE.
 
 #define IO_IN8
 #define IO_OUT8
+#define IO_IN16
+#define IO_OUT16
 #include "io32.h"
 
 #include "code32.h"
@@ -125,7 +127,49 @@ static int vesa_pal_bits = 6;
 static BOOL vesa_valid = FALSE;
 
 static DWORD conf_dos_window = 0;
+static BOOL conf_dos_window_reg = FALSE;
 static DWORD conf_hw_double_buf = 2;
+
+/*
+ * Bochs VBE (DISPI) interface at ports 1CEh/1CFh (Bochs, QEMU std VGA,
+ * VirtualBox and other emulators). Its VBE BIOS disables DISPI on every
+ * standard VGA mode set, so a DOS window must not reach the real registers.
+ */
+static BOOL vesa_bochs_dispi = FALSE;
+
+static BOOL VESA_detect_bochs_dispi()
+{
+	WORD old_index;
+	WORD id;
+
+	old_index = inpw(VBE_DISPI_IOPORT_INDEX);
+	outpw(VBE_DISPI_IOPORT_INDEX, VBE_DISPI_INDEX_ID);
+	id = inpw(VBE_DISPI_IOPORT_DATA);
+	outpw(VBE_DISPI_IOPORT_INDEX, old_index);
+
+	dbg_printf("DISPI ID: %X\n", id);
+
+	return id >= VBE_DISPI_ID0 && id <= VBE_DISPI_ID5;
+}
+
+BOOL VESA_is_bochs_dispi()
+{
+	return vesa_bochs_dispi;
+}
+
+/*
+ * Called once the 1CEh/1CFh traps are installed (vxd_main.c). The traps keep
+ * a DOS window's mode set away from the real DISPI registers, so mode sets
+ * from DOS windows are allowed by default and Windows switches the window to
+ * full screen for graphics. A DosWindowSetMode registry value still wins.
+ */
+void VESA_dispi_trapped()
+{
+	if(!conf_dos_window_reg)
+	{
+		conf_dos_window = 1;
+	}
+}
 
 #define SCREEN_EMULATED_CENTER 0
 #define SCREEN_EMULATED_COPY   1
@@ -171,9 +215,12 @@ BOOL VESA_init_hw()
 	
 	dbg_printf("VESA init begin...\n");
 
+	vesa_bochs_dispi = VESA_detect_bochs_dispi();
+
 	RegReadConf(HKEY_LOCAL_MACHINE, VESA_conf_path, "VRAMLimit",        &conf_vram_limit);
 	RegReadConf(HKEY_LOCAL_MACHINE, VESA_conf_path, "MTRR",             &conf_mtrr);
-	RegReadConf(HKEY_LOCAL_MACHINE, VESA_conf_path, "DosWindowSetMode", &conf_dos_window);
+	conf_dos_window_reg =
+		RegReadConf(HKEY_LOCAL_MACHINE, VESA_conf_path, "DosWindowSetMode", &conf_dos_window);
 	RegReadConf(HKEY_LOCAL_MACHINE, VESA_conf_path, "HWDoubleBuffer",   &conf_hw_double_buf);
 	RegReadConf(HKEY_LOCAL_MACHINE, VESA_conf_path, "NoMemTest",        &conf_no_memtest);
 

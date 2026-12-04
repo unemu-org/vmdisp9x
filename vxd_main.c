@@ -54,6 +54,8 @@ THE SOFTWARE.
 
 #ifdef VESA
 BOOL VESA_check_int10h(DWORD vm, PCRS_32 regs);
+BOOL VESA_is_bochs_dispi();
+void VESA_dispi_trapped();
 #endif
 
 #include "version.h"
@@ -739,6 +741,25 @@ void Device_Init_proc(DWORD VM)
 
 #if defined(VESA)
 	Hook_V86_Int_Chain(0x10, ((DWORD)virtual_int_10h)+8);
+	if(VESA_is_bochs_dispi())
+	{
+		/* Bochs DISPI: same DOS window traps as the QEMU build
+		   (is_qemu switches them in the miniVDD callbacks) */
+		if(Install_IO_Handler(0x1ce, (DWORD)virtual_0x1ce))
+		{
+			if(Install_IO_Handler(0x1cf, (DWORD)virtual_0x1ce))
+			{
+				Disable_Global_Trapping(0x1ce);
+				Disable_Global_Trapping(0x1cf);
+				is_qemu = TRUE;
+				VESA_dispi_trapped();
+			}
+			else
+			{
+				Remove_IO_Handler(0x1ce);
+			}
+		}
+	}
 #elif defined(QEMU)
 	Install_IO_Handler(0x1ce, (DWORD)virtual_0x1ce);
 	Disable_Global_Trapping(0x1ce);
