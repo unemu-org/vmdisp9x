@@ -35,7 +35,7 @@ non-Windows host: object files are named `.obj` explicitly and the include
 paths use forward slashes, as upstream's later makefile does. The compiler
 flags are unchanged. The Open Watcom resource compiler stamps the build time
 into each `.drv` version resource (`dwFileDateLS`); the script replaces it
-with `SOURCE_DATE_EPOCH` (default 1796342400, 2026-12-04T00:00:00Z). With
+with `SOURCE_DATE_EPOCH`. With
 that, independent builds are byte-identical.
 
 The published files were built on macOS arm64. Upstream's release
@@ -67,7 +67,7 @@ replaces `vesamini.vxd` with the one `unemu/build.sh` built, adds
 | `SHA256SUMS` | SHA-256 of the four files above |
 
 Both zips list their members in name order with the time
-`SOURCE_DATE_EPOCH` (default 1796342400, 2026-12-04T00:00:00Z), the MS-DOS
+`SOURCE_DATE_EPOCH`, the MS-DOS
 archive attribute, and deflate level 9 from the pinned Python's zlib.
 
 The source tar holds this tree at the tagged commit under `vmdisp9x/`,
@@ -82,3 +82,13 @@ git tree from them with `git read-tree --prefix`, commits that tree with
 fixed author, committer, date (`SOURCE_DATE_EPOCH`) and message, and writes
 the tar with `git archive`. The tar therefore depends only on the source
 commits and the pinned git, and a second run gives the same bytes.
+
+## SOURCE_DATE_EPOCH
+
+Both scripts default `SOURCE_DATE_EPOCH` to 1796342400
+(2026-12-04T00:00:00Z) when it is unset, but the nix shell of
+`unemu/toolchain.nix` sets it to 315532800 (1980-01-01T00:00:00Z), as every
+nixpkgs shell does. The published files were made in that shell, so the
+`.drv` version resources, the zip member times and the source tar's
+commit date are 1980-01-01. Run outside the shell, or with another value,
+and those bytes differ.
