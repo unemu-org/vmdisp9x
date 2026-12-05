@@ -1,8 +1,8 @@
-VMDisp9x 1.2025.0.119b 2D driver package, unemu build 3
+VMDisp9x 1.2025.0.119b 2D driver package, unemu build 4
 
 This is upstream's VMDisp9x 1.2025.0.119b 2D package (MIT, see license.txt)
 with the eight driver files replaced by builds from
-https://github.com/unemu-org/vmdisp9x tag v1.2025.0.119-unemu3:
+https://github.com/unemu-org/vmdisp9x tag v1.2025.0.119-unemu4:
 
   boxvmini.drv  boxvmini.vxd  qemumini.drv  qemumini.vxd
   vesamini.drv  vesamini.vxd  vmwsmini.drv  vmwsmini.vxd
@@ -20,8 +20,11 @@ runtime library. Everything is under the MIT licence except as the notices
 at the end of this file say. Details and installation: README.unemu.md in
 the repository; rebuild instructions: unemu/BUILD.md.
 
-The complete source of every file is the release asset
-vmdisp9x-1.2025.0.119-unemu3-src.tar.
+The source of every file is the release asset
+vmdisp9x-1.2025.0.119-unemu4-src.tar, less two files that cannot be
+redistributed: Microsoft's d3dhal_ddk.h (see below) and an AGPL test
+script of the regex submodule that no build uses. SOURCES.txt in the tar
+names both.
 
 
 COPYRIGHT AND LICENCE NOTICES
@@ -46,6 +49,9 @@ https://github.com/unemu-org/vmdisp9x, MIT licence:
       the licence of the tree (license.txt)
   Copyright (c) 2012-2022 Michal Necasek
       boxv.h, boxvint.h: all .drv; boxvmini, qemumini, vesamini .vxd
+  Copyright (c) 2023 Philip Kelley
+      init.c, modes.c: all .drv; boxvint.h: all .drv; boxvmini,
+      qemumini, vesamini .vxd
   Copyright (c) 2022 Michal Necasek
       dibcall.c, dibthunk.asm, enable.c, init.c, minidrv.h, modes.c,
       palette.c, scrsw.c, sswhook.asm: all .drv
@@ -83,6 +89,15 @@ https://github.com/unemu-org/vmdisp9x, MIT licence:
   also link the import library dibeng.lib made from ddk/dibeng.lbc and
   Open Watcom's windows.lib, which add import records only. No C runtime
   library is linked.
+
+  The version resource of every .drv (res/display.rcv) reads "Copyright
+  (c) The OS/2 Museum 2012-2025", and vmdisp9x.inf reads "Copyright
+  2012-2022, The OS/2 Museum; 2023-2025, Jaroslav Hensl". vmm.h, in all
+  .vxd, says it is made partly from the MSVC headers of the Windows 98
+  DDK and from VMM.H of a tutorial sample by Bryan A. Woodruff; it
+  carries no notice of theirs. drv_is_p2() in drvlib.c, in all .drv, is
+  upstream's CPUID check; it names an article on prowaretech.com as its
+  source, whose terms are not known.
 
 vmhal9x.dll, vmhal486.dll, vmdisp9x.dll, tray3d.exe, vesamode.exe,
 https://github.com/JHRobotics/vmhal9x commit b63c7a0d, MIT licence except
@@ -129,18 +144,24 @@ nocrt and regex below:
       package."
   The Unlicense, regex submodule (JHRobotics/regex-nocrt d50b757a),
   re.c and re.h in vmdisp9x.dll.
+  MIT licence, Microsoft's documentation samples (MicrosoftDocs/win32):
+  Copyright (c) Microsoft Corporation
+      vesa/regdelnode.c, the sample "Deleting a Key with Subkeys":
+      vesamode.exe
 
   d3dhal_ddk.h, read by vmhal9x.dll, vmhal486.dll and vesamode.exe,
   carries "Copyright (C) 1995-1997 Microsoft Corporation. All Rights
-  Reserved." (Direct3D HAL definitions from the Microsoft DDK).
+  Reserved." (Direct3D HAL definitions from the Microsoft DDK). It has
+  no licence grant and is not in the source tar.
   ddrawi_ddk.h keeps DDK comment text and has no notice; its six
   DEFINE_GUID interface identifiers are data in vmhal9x.dll. The icons
   of tray3d.exe and vesamode.exe come from vmhal9x's tray/ and vesa/
   directories without a notice of their own. vmhal9x links these five
   files with -nostdlib -nodefaultlibs and then -lgcc, GCC's low-level
   support library (GPL with the GCC Runtime Library Exception, which lets
-  the linked program be distributed under its own terms); which of its
-  routines, if any, the files contain was not checked.
+  the linked program be distributed under its own terms). A check of
+  the five files found one libgcc routine, ___chkstk_ms, in vmdisp9x.dll
+  and none in the other four.
 
 The MIT licence text, for every MIT notice above:
 

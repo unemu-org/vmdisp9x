@@ -65,7 +65,7 @@ hashes, replaces upstream's eight with them, adds
 |---|---|
 | `vmdisp9x-<version>-driver-2d.zip` | the 18 package files, upstream's names |
 | `vmdisp9x-<version>-driver-2d-dos.zip` | the same 18 files, same bytes, upper-case 8.3 names, for FAT disk images |
-| `vmdisp9x-<version>-src.tar` | the complete source of every file in the package |
+| `vmdisp9x-<version>-src.tar` | the source of every file in the package, less two files that cannot be redistributed (listed in its `SOURCES.txt`) |
 | `vesamini.vxd` | the Bochs DISPI fix on its own |
 | `SHA256SUMS` | SHA-256 of the four files above |
 

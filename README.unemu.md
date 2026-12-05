@@ -147,14 +147,32 @@ Unlicense. The VMware SVGA headers and `svga.c` (VMware, Inc.) and
 `vmware/pci.c` (Micah Dowty) in the `.vxd` files are MIT.
 VMDisp9x and vmhal9x are MIT. The package's `license.txt` names only
 JHRobotics, but the source files carry the MIT notices of further holders,
-among them Jaroslav Hensl, Michal Necasek and Micah Dowty; each file's own
-notice applies. `vmware/pci.c` (Copyright (c) 2008-2009 Micah Dowty, MIT)
-is linked into all four `.vxd` files. The complete source of every file in
-the package is the release asset `vmdisp9x-<version>-src.tar` (see
-`unemu/BUILD.md`).
+among them Jaroslav Hensl, Michal Necasek, Philip Kelley and Micah Dowty;
+each file's own notice applies. `vmware/pci.c` (Copyright (c) 2008-2009
+Micah Dowty, MIT) is linked into all four `.vxd` files. `vesamode.exe`
+links `vesa/regdelnode.c`, Microsoft's documentation sample "Deleting a Key
+with Subkeys" (MicrosoftDocs/win32, MIT, Copyright (c) Microsoft
+Corporation).
+
+The release asset `vmdisp9x-<version>-src.tar` holds the source of every
+file in the package (see `unemu/BUILD.md`), less two files that cannot be
+redistributed in an open set: vmhal9x's `d3dhal_ddk.h` (below) and
+`regex/scripts/exrex.py`, regex-nocrt's test script under
+AGPL-3.0-or-later, which no build uses. The tar's `SOURCES.txt` names
+both. `v1.2025.0.119-unemu4` is the first release without them; earlier
+source tars still hold both files.
+
+Some notices are not plain licence grants. The `.drv` version resources
+and `vmdisp9x.inf` name The OS/2 Museum. `vmm.h`, in every `.vxd`, says
+it is made partly from the Windows 98 DDK headers and from a tutorial
+sample by Bryan A. Woodruff. `drv_is_p2()` in `drvlib.c`, in every
+`.drv`, is upstream's CPUID check and names a prowaretech.com article
+whose terms are not known.
 
 Some vmhal9x sources are derived from the Microsoft DDK and are upstream's
-code, unchanged here: `d3dhal_ddk.h` carries a Microsoft copyright notice,
+code, unchanged here: `d3dhal_ddk.h` carries a Microsoft copyright notice
+with no licence grant (Microsoft's `d3dhal.h` from the Windows 98 DDK;
+the vmhal9x build needs it, but the source tar leaves it out),
 `ddrawi_ddk.h` keeps DDK comment text, and its capability tables come from
 D3DMINI. The six `DEFINE_GUID` interface identifiers of `ddrawi_ddk.h`
 (`GUID_VideoPortCallbacks`, `GUID_ColorControlCallbacks`,
@@ -170,5 +188,6 @@ library names and entry points `wine.c` looks up, not linked code.
 vmhal9x links `vmhal9x.dll`, `vmhal486.dll`, `vmdisp9x.dll`, `tray3d.exe`
 and `vesamode.exe` with `-nostdlib -nodefaultlibs` and then `-lgcc`, GCC's
 low-level support library (GPL with the GCC Runtime Library Exception,
-which lets the linked program be distributed under its own terms). Which of its routines,
-if any, the files contain was not checked.
+which lets the linked program be distributed under its own terms). A check
+of the five files found one libgcc routine, `___chkstk_ms`, in
+`vmdisp9x.dll` and none in the other four.

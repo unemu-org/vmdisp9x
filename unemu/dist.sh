@@ -13,8 +13,9 @@
 #                                         tree's builds, unemu.txt added
 #   vmdisp9x-<version>-driver-2d-dos.zip  the same 18 files, same bytes, with
 #                                         upper-case 8.3 member names
-#   vmdisp9x-<version>-src.tar            the complete source of every file
-#                                         in the package (see SOURCES.txt in it)
+#   vmdisp9x-<version>-src.tar            the source of every file in the
+#                                         package, less two files that cannot
+#                                         be redistributed (see SOURCES.txt)
 #   vesamini.vxd                          the Bochs DISPI fix on its own
 #   SHA256SUMS
 # With the pinned toolchain every output is byte-identical between runs.
@@ -22,7 +23,7 @@
 set -euo pipefail
 export LC_ALL=C TZ=UTC
 
-VERSION=1.2025.0.119-unemu3
+VERSION=1.2025.0.119-unemu4
 DRIVERS="${1:?usage: unemu/dist.sh <driver dir> <output dir>}"
 OUT_DIR="${2:?usage: unemu/dist.sh <driver dir> <output dir>}"
 
@@ -147,8 +148,16 @@ git update-index --force-remove vmhal9x/fixlink vmhal9x/nocrt vmhal9x/regex
 git read-tree --prefix=vmhal9x/fixlink/ "$HAL_FIXLINK^{tree}"
 git read-tree --prefix=vmhal9x/nocrt/ "$HAL_NOCRT^{tree}"
 git read-tree --prefix=vmhal9x/regex/ "$HAL_REGEX^{tree}"
+# Two files of the sources cannot be redistributed in an open set:
+# d3dhal_ddk.h is Microsoft's DDK header with no licence grant, and
+# exrex.py is regex-nocrt's AGPL test script, used by no build.
+LEFT_OUT="vmhal9x/d3dhal_ddk.h vmhal9x/regex/scripts/exrex.py"
+for path in $LEFT_OUT; do
+	git ls-files --error-unmatch "$path" >/dev/null
+	git update-index --force-remove "$path"
+done
 cat >"$WORK/SOURCES.txt" <<EOF
-VMDisp9x $VERSION: complete source of the driver package
+VMDisp9x $VERSION: source of the driver package
 
 vmdisp9x/          https://github.com/unemu-org/vmdisp9x $FORK_COMMIT
                    builds boxvmini, qemumini, vesamini and vmwsmini (.drv, .vxd)
@@ -160,8 +169,20 @@ vmhal9x/fixlink/   $FIXLINK_URL $HAL_FIXLINK
 vmhal9x/nocrt/     $NOCRT_URL $HAL_NOCRT
 vmhal9x/regex/     $REGEX_URL $HAL_REGEX
 
+Left out, because they cannot be redistributed in an open set:
+vmhal9x/d3dhal_ddk.h  Microsoft's d3dhal.h from the Windows 98 DDK
+                      ("All Rights Reserved", no licence grant). The
+                      vmhal9x build needs it; take it from that DDK.
+vmhal9x/regex/scripts/exrex.py
+                      regex-nocrt's test script, AGPL-3.0-or-later.
+                      No build uses it.
+
 The documentation files of the package (license.txt, readme.txt,
-version.txt, vmdisp9x.inf) are upstream's, from the vmdisp9x tree.
+version.txt, vmdisp9x.inf) are upstream's release files, made from the
+vmdisp9x tree but not the same bytes. All four have CRLF line ends.
+license.txt is LICENSE; readme.txt and version.txt are written by
+upstream's release; vmdisp9x.inf has DriverVer filled in and its vmhal9x
+lines enabled.
 unemu.txt is vmdisp9x/unemu/package-note.txt. Licences: see
 vmdisp9x/README.unemu.md, section "Licences".
 EOF
@@ -170,7 +191,7 @@ TREE="$(git write-tree)"
 STAMP="$SOURCE_DATE_EPOCH +0000"
 COMMIT="$(GIT_AUTHOR_NAME=unemu GIT_AUTHOR_EMAIL=unemu GIT_AUTHOR_DATE="$STAMP" \
 	GIT_COMMITTER_NAME=unemu GIT_COMMITTER_EMAIL=unemu GIT_COMMITTER_DATE="$STAMP" \
-	git commit-tree "$TREE" -m "VMDisp9x $VERSION complete source")"
+	git commit-tree "$TREE" -m "VMDisp9x $VERSION source")"
 git archive --format=tar --prefix="vmdisp9x-$VERSION-src/" -o "$OUT_DIR/vmdisp9x-$VERSION-src.tar" "$COMMIT"
 
 cd "$OUT_DIR"
