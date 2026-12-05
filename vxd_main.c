@@ -315,14 +315,7 @@ void __declspec(naked) VXD_control()
 			popad
 			clc
 			ret
-/*
-	https://www.codeproject.com/Articles/3874/The-Ultimate-Process-Thread-spy-for-Windows-9x
-	
-	"You will find the definition of CREATE_PROCESS, but wont find how to get the
-	PID of a newly created process. For thread (CREATE_THREAD), the thread ID is
-	passed in EDI register, but for CREATE_PROCESS it's not there. At last, by
-	trial and error I found where it is, the PID value, it is in EDX reg."
-*/
+/* For CREATE_PROCESS the new process ID is passed in EDX. */
 		control_6:
 		cmp eax,DESTROY_PROCESS
 		jnz control_7
