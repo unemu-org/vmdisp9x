@@ -16,12 +16,6 @@
 #   vmdisp9x-<version>-src.tar            the source of every file in the
 #                                         package, less two files that cannot
 #                                         be redistributed (see SOURCES.txt)
-#   vmdisp9x-<version>-driver-2d-nohal.zip      the eight driver files and the
-#   vmdisp9x-<version>-driver-2d-nohal-dos.zip  docs without upstream's vmhal9x
-#                                         files (no DirectDraw/Direct3D HAL),
-#                                         with this tree's INF; plain and 8.3
-#   vmdisp9x-<version>-nohal-src.tar      the source of the no-HAL package:
-#                                         this tree and fixlink only
 #   vesamini.vxd                          the Bochs DISPI fix on its own
 #   SHA256SUMS
 # With the pinned toolchain every output is byte-identical between runs.
@@ -35,7 +29,6 @@ OUT_DIR="${2:?usage: unemu/dist.sh <driver dir> <output dir>}"
 
 UPSTREAM_ZIP_URL=https://github.com/JHRobotics/vmdisp9x/releases/download/v1.2025.0.119/vmdisp9x-1.2025.0.119b-driver-2d.zip
 UPSTREAM_ZIP_SHA256=e0d698a6089347a6a619ed439c092f247392fbafac6b342f4651c1380911fb23
-HAL_FILES="vmhal9x.dll vmhal486.dll vmdisp9x.dll tray3d.exe vesamode.exe"
 DRIVER_FILES="boxvmini.drv boxvmini.vxd qemumini.drv qemumini.vxd vesamini.drv vesamini.vxd vmwsmini.drv vmwsmini.vxd"
 # vmhal9x builds vmhal9x.dll, vmhal486.dll, vmdisp9x.dll, tray3d.exe and
 # vesamode.exe of the package; FileVersion 4.8.2025.98 is the commit count of
@@ -103,10 +96,10 @@ for name in $DRIVER_FILES; do
 done
 cp "$TOP/unemu/package-note.txt" "$WORK/pkg/unemu.txt"
 
-# Every zip stores members in name order with fixed times and attributes,
-# deflated at level 9 by the pinned Python's zlib; each package is written
-# twice, with its own names and with upper-case 8.3 names.
-cat >"$WORK/zips.py" <<'EOF'
+# Both zips store members in name order with fixed times and attributes,
+# deflated at level 9 by the pinned Python's zlib.
+python3 -I - "$WORK/pkg" "$OUT_DIR/vmdisp9x-$VERSION-driver-2d.zip" \
+	"$OUT_DIR/vmdisp9x-$VERSION-driver-2d-dos.zip" "$SOURCE_DATE_EPOCH" <<'EOF'
 import sys, os, time, zipfile
 src, plain, dos, epoch = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
 stamp = time.gmtime(epoch)[:6]
@@ -125,41 +118,6 @@ for path, upper in ((plain, False), (dos, True)):
             with open(os.path.join(src, name), "rb") as f:
                 z.writestr(info, f.read(), compresslevel=9)
 EOF
-make_zips() { # package dir, zip name stem
-	python3 -I "$WORK/zips.py" "$1" "$OUT_DIR/$2.zip" "$OUT_DIR/$2-dos.zip" "$SOURCE_DATE_EPOCH"
-}
-make_zips "$WORK/pkg" "vmdisp9x-$VERSION-driver-2d"
-
-# The package without HAL: the same files less upstream's vmhal9x files,
-# with this tree's vmdisp9x.inf, which installs none of them. It gets
-# DriverVer from upstream's INF and CRLF line ends; apart from that it must
-# be upstream's INF with the vmhal9x lines commented out, which the check
-# below makes sure of.
-mkdir "$WORK/nohal"
-for path in "$WORK/pkg"/*; do
-	name="${path##*/}"
-	case " $HAL_FILES vmdisp9x.inf unemu.txt " in *" $name "*) continue ;; esac
-	cp "$WORK/pkg/$name" "$WORK/nohal/$name"
-done
-cp "$TOP/unemu/package-note-nohal.txt" "$WORK/nohal/unemu.txt"
-python3 -I - "$TOP/vmdisp9x.inf" "$WORK/pkg/vmdisp9x.inf" "$WORK/nohal/vmdisp9x.inf" <<'EOF'
-import sys
-tree = open(sys.argv[1], "rb").read()
-upstream = open(sys.argv[2], "rb").read()
-lines = tree.replace(b"\r\n", b"\n").split(b"\n")
-driver_ver = [l for l in upstream.split(b"\r\n") if l.startswith(b"DriverVer=")]
-if len(driver_ver) != 1 or sum(l.startswith(b"DriverVer=") for l in lines) != 1:
-    sys.exit("expected one DriverVer line in each INF")
-lines = [driver_ver[0] if l.startswith(b"DriverVer=") else l for l in lines]
-inf = b"\r\n".join(lines)
-enabled = inf.replace(b";vmhal486:", b"").replace(b";vmhal:", b"")
-if enabled != upstream:
-    sys.exit("the tree's INF differs from upstream's in more than the vmhal9x lines")
-if inf == upstream:
-    sys.exit("the tree's INF enables the vmhal9x files")
-open(sys.argv[3], "wb").write(inf)
-EOF
-make_zips "$WORK/nohal" "vmdisp9x-$VERSION-driver-2d-nohal"
 cp "$WORK/drivers/vesamini.vxd" "$OUT_DIR/vesamini.vxd"
 
 # The source: this tree and vmhal9x, each with its submodules, assembled into
@@ -228,42 +186,15 @@ lines enabled.
 unemu.txt is vmdisp9x/unemu/package-note.txt. Licences: see
 vmdisp9x/README.unemu.md, section "Licences".
 EOF
-archive_index() { # SOURCES.txt file, tar name stem
-	local tree commit stamp="$SOURCE_DATE_EPOCH +0000"
-	git update-index --add --cacheinfo "100644,$(git hash-object -w "$1"),SOURCES.txt"
-	tree="$(git write-tree)"
-	commit="$(GIT_AUTHOR_NAME=unemu GIT_AUTHOR_EMAIL=unemu GIT_AUTHOR_DATE="$stamp" \
-		GIT_COMMITTER_NAME=unemu GIT_COMMITTER_EMAIL=unemu GIT_COMMITTER_DATE="$stamp" \
-		git commit-tree "$tree" -m "VMDisp9x $VERSION source")"
-	git archive --format=tar --prefix="$2/" -o "$OUT_DIR/$2.tar" "$commit"
-}
-archive_index "$WORK/SOURCES.txt" "vmdisp9x-$VERSION-src"
-
-# The source of the package without HAL: this tree and its fixlink only.
-export GIT_INDEX_FILE="$WORK/index-nohal"
-git read-tree --empty
-git read-tree --prefix=vmdisp9x/ "$FORK_COMMIT^{tree}"
-git update-index --force-remove vmdisp9x/fixlink
-git read-tree --prefix=vmdisp9x/fixlink/ "$FORK_FIXLINK^{tree}"
-cat >"$WORK/SOURCES-nohal.txt" <<EOF
-VMDisp9x $VERSION: source of the driver package without HAL
-
-vmdisp9x/          https://github.com/unemu-org/vmdisp9x $FORK_COMMIT
-                   builds boxvmini, qemumini, vesamini and vmwsmini (.drv, .vxd)
-vmdisp9x/fixlink/  $FIXLINK_URL $FORK_FIXLINK
-
-vmdisp9x.inf is vmdisp9x/vmdisp9x.inf with upstream's DriverVer line
-(from the 1.2025.0.119b package) and CRLF line ends. license.txt is
-vmdisp9x/LICENSE with CRLF line ends; readme.txt and version.txt are
-upstream's release files, written by upstream's release from the tree.
-unemu.txt is vmdisp9x/unemu/package-note-nohal.txt. Licences: see
-vmdisp9x/README.unemu.md, section "Licences".
-EOF
-archive_index "$WORK/SOURCES-nohal.txt" "vmdisp9x-$VERSION-nohal-src"
+git update-index --add --cacheinfo "100644,$(git hash-object -w "$WORK/SOURCES.txt"),SOURCES.txt"
+TREE="$(git write-tree)"
+STAMP="$SOURCE_DATE_EPOCH +0000"
+COMMIT="$(GIT_AUTHOR_NAME=unemu GIT_AUTHOR_EMAIL=unemu GIT_AUTHOR_DATE="$STAMP" \
+	GIT_COMMITTER_NAME=unemu GIT_COMMITTER_EMAIL=unemu GIT_COMMITTER_DATE="$STAMP" \
+	git commit-tree "$TREE" -m "VMDisp9x $VERSION source")"
+git archive --format=tar --prefix="vmdisp9x-$VERSION-src/" -o "$OUT_DIR/vmdisp9x-$VERSION-src.tar" "$COMMIT"
 
 cd "$OUT_DIR"
 "${SHA256[@]}" "vmdisp9x-$VERSION-driver-2d.zip" "vmdisp9x-$VERSION-driver-2d-dos.zip" \
-	"vmdisp9x-$VERSION-src.tar" "vmdisp9x-$VERSION-driver-2d-nohal.zip" \
-	"vmdisp9x-$VERSION-driver-2d-nohal-dos.zip" "vmdisp9x-$VERSION-nohal-src.tar" \
-	vesamini.vxd >SHA256SUMS
+	"vmdisp9x-$VERSION-src.tar" vesamini.vxd >SHA256SUMS
 cat SHA256SUMS

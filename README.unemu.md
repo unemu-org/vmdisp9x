@@ -114,19 +114,9 @@ the Bochs DISPI interface. From a floppy disk the path would be `A:\`;
 that was not run, because Windows 95's protected-mode floppy driver does
 not read the emulator's floppy drive yet ("The device is not ready").
 
-## What the release packages hold
+## What the release package holds
 
-Each release has two packages. `…-driver-2d.zip` is upstream's package
-with the fork's driver files, including upstream's vmhal9x files, which
-provide the DirectDraw and Direct3D HAL. `…-driver-2d-nohal.zip` (since
-`v1.2025.0.119-unemu5`) holds only the eight driver files, the
-documentation and an INF that installs no vmhal9x file. Without the HAL,
-DirectDraw programs run on DirectX's software emulation. The vmhal9x
-files hold code that is not under the MIT licence (see "Licences");
-the package without HAL is MIT throughout (its notices are in its
-`unemu.txt`, `unemu/package-note-nohal.txt`).
-
-The full package is upstream's `1.2025.0.119b` 2D package with the
+The release package is upstream's `1.2025.0.119b` 2D package with the
 eight driver files replaced by builds of this tree: `boxvmini.drv`,
 `boxvmini.vxd`, `qemumini.drv`, `qemumini.vxd`, `vesamini.drv`,
 `vesamini.vxd`, `vmwsmini.drv` and `vmwsmini.vxd` (hashes in
@@ -186,7 +176,7 @@ and blend handling, and `mesa3d_chroma.c` says it is "ported from
 Wine9x/surface.c"; all three are in `vmhal9x.dll`. `mesa3d_matrix.c`
 says it is "mostly borrowed from libglu" (SGI Free Software License
 B 2.0) without that notice. `d3d.c`, `x86.h` and `mesa3d*.c` quote DDK
-text in comments. The package without HAL contains none of this.
+text in comments.
 
 Some vmhal9x sources are derived from the Microsoft DDK and are upstream's
 code, unchanged here: `d3dhal_ddk.h` carries a Microsoft copyright notice

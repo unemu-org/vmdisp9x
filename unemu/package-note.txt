@@ -26,11 +26,6 @@ redistributed: Microsoft's d3dhal_ddk.h (see below) and an AGPL test
 script of the regex submodule that no build uses. SOURCES.txt in the tar
 names both.
 
-The vmhal9x files hold code that is not under the MIT licence (see their
-notices below). The release also has a package without them,
-vmdisp9x-1.2025.0.119-unemu5-driver-2d-nohal.zip: the same eight driver
-files, no DirectDraw or Direct3D HAL.
-
 
 COPYRIGHT AND LICENCE NOTICES
 
@@ -166,9 +161,9 @@ nocrt and regex below:
   a comment and the spot-light formula "from WINE" (wined3d
   stateblock.c), mesa3d.c copies Wine comments and blend handling, and
   mesa3d_chroma.c says it is "ported from Wine9x/surface.c"; all three
-  are in vmhal9x.dll. mesa3d_matrix.c (vmhal9x.dll) says it is "mostly borrowed from
-  libglu" (SGI Free Software License B 2.0), whose notice it does not
-  carry.
+  are in vmhal9x.dll. mesa3d_matrix.c (vmhal9x.dll) says it is "mostly
+  borrowed from libglu" (SGI Free Software License B 2.0), whose notice
+  it does not carry.
   ddrawi_ddk.h keeps DDK comment text and has no notice; its six
   DEFINE_GUID interface identifiers are data in vmhal9x.dll. The icons
   of tray3d.exe and vesamode.exe come from vmhal9x's tray/ and vesa/
