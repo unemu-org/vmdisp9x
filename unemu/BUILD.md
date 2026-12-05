@@ -66,10 +66,17 @@ hashes, replaces upstream's eight with them, adds
 | `vmdisp9x-<version>-driver-2d.zip` | the 18 package files, upstream's names |
 | `vmdisp9x-<version>-driver-2d-dos.zip` | the same 18 files, same bytes, upper-case 8.3 names, for FAT disk images |
 | `vmdisp9x-<version>-src.tar` | the source of every file in the package, less two files that cannot be redistributed (listed in its `SOURCES.txt`) |
+| `vmdisp9x-<version>-driver-2d-nohal.zip` | the package without HAL: the eight driver files, `license.txt`, `readme.txt`, `version.txt`, `unemu/package-note-nohal.txt` as `unemu.txt`, and this tree's `vmdisp9x.inf` (no vmhal9x file) |
+| `vmdisp9x-<version>-driver-2d-nohal-dos.zip` | the same files, same bytes, upper-case 8.3 names |
+| `vmdisp9x-<version>-nohal-src.tar` | the source of the package without HAL: this tree and its `fixlink` |
 | `vesamini.vxd` | the Bochs DISPI fix on its own |
-| `SHA256SUMS` | SHA-256 of the four files above |
+| `SHA256SUMS` | SHA-256 of the seven files above |
 
-Both zips list their members in name order with the time
+The INF of the package without HAL is this tree's `vmdisp9x.inf` with
+upstream's `DriverVer` line and CRLF line ends. `dist.sh` checks that it
+equals upstream's INF except for the commented-out vmhal9x lines.
+
+All four zips list their members in name order with the time
 `SOURCE_DATE_EPOCH`, the MS-DOS
 archive attribute, and deflate level 9 from the pinned Python's zlib.
 

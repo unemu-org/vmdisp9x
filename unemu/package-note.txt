@@ -1,8 +1,8 @@
-VMDisp9x 1.2025.0.119b 2D driver package, unemu build 4
+VMDisp9x 1.2025.0.119b 2D driver package, unemu build 5
 
 This is upstream's VMDisp9x 1.2025.0.119b 2D package (MIT, see license.txt)
 with the eight driver files replaced by builds from
-https://github.com/unemu-org/vmdisp9x tag v1.2025.0.119-unemu4:
+https://github.com/unemu-org/vmdisp9x tag v1.2025.0.119-unemu5:
 
   boxvmini.drv  boxvmini.vxd  qemumini.drv  qemumini.vxd
   vesamini.drv  vesamini.vxd  vmwsmini.drv  vmwsmini.vxd
@@ -21,10 +21,15 @@ at the end of this file say. Details and installation: README.unemu.md in
 the repository; rebuild instructions: unemu/BUILD.md.
 
 The source of every file is the release asset
-vmdisp9x-1.2025.0.119-unemu4-src.tar, less two files that cannot be
+vmdisp9x-1.2025.0.119-unemu5-src.tar, less two files that cannot be
 redistributed: Microsoft's d3dhal_ddk.h (see below) and an AGPL test
 script of the regex submodule that no build uses. SOURCES.txt in the tar
 names both.
+
+The vmhal9x files hold code that is not under the MIT licence (see their
+notices below). The release also has a package without them,
+vmdisp9x-1.2025.0.119-unemu5-driver-2d-nohal.zip: the same eight driver
+files, no DirectDraw or Direct3D HAL.
 
 
 COPYRIGHT AND LICENCE NOTICES
@@ -152,7 +157,18 @@ nocrt and regex below:
   d3dhal_ddk.h, read by vmhal9x.dll, vmhal486.dll and vesamode.exe,
   carries "Copyright (C) 1995-1997 Microsoft Corporation. All Rights
   Reserved." (Direct3D HAL definitions from the Microsoft DDK). It has
-  no licence grant and is not in the source tar.
+  no licence grant and is not in the source tar. d3d.c reproduces a
+  passage of it in a comment, and x86.h, d3d.c and mesa3d*.c quote
+  further DDK text in comments.
+
+  Some vmhal9x sources say that parts come from Wine or its Wine9x port,
+  which are under the LGPL, version 2.1 or later: mesa3d_draw6.c takes
+  a comment and the spot-light formula "from WINE" (wined3d
+  stateblock.c), mesa3d.c copies Wine comments and blend handling, and
+  mesa3d_chroma.c says it is "ported from Wine9x/surface.c"; all three
+  are in vmhal9x.dll. mesa3d_matrix.c (vmhal9x.dll) says it is "mostly borrowed from
+  libglu" (SGI Free Software License B 2.0), whose notice it does not
+  carry.
   ddrawi_ddk.h keeps DDK comment text and has no notice; its six
   DEFINE_GUID interface identifiers are data in vmhal9x.dll. The icons
   of tray3d.exe and vesamode.exe come from vmhal9x's tray/ and vesa/
